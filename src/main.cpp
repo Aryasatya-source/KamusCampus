@@ -56,22 +56,21 @@ static EasterEgg* createGimmick(const std::string& tag) {
     return nullptr;
 }
 
-// Mempertahankan metadata warna dan kedalaman RBT
-// yang sebelumnya digunakan oleh tampilan.
+// Mempertahankan metadata warna dan kedalaman RBT sementara sebelum integrasi RBT.
 static void setMockRbtMetadata(DictionaryEntry& entry) {
     const std::string& tag = entry.gimmickTag;
 
     if (tag == "dospem" || tag == "titip_absen" ||
         tag == "acc" || tag == "sks" ||
         tag == "plagiasi" || tag == "ipk" ||
-        tag == "praktikum" || tag == "horror" ||
-        tag == "success") {
+        tag == "praktikum" || tag == "audio_horror" ||
+        tag == "audio_success") {
         entry.mockRbtColor = "BLACK";
     } else {
         entry.mockRbtColor = "RED";
     }
 
-    if (tag == "dospem" || tag == "horror" ||
+    if (tag == "dospem" || tag == "audio_horror" ||
         tag == "audio_sad" || tag == "audio_success" ||
         tag == "audio_warning") {
         entry.mockRbtDepth = 1;
@@ -83,7 +82,7 @@ static void setMockRbtMetadata(DictionaryEntry& entry) {
     }
 }
 
-// Membaca dataset dari file teks dengan format lima kolom.
+// Membaca dataset dari file teks dengan format lima kolom (dipisah '|').
 static bool loadDatasetFromFile(
     const std::string& path,
     std::vector<DictionaryEntry>& database,
@@ -121,7 +120,6 @@ static bool loadDatasetFromFile(
         }
 
         DictionaryEntry entry;
-
         entry.indo = fields[0];
         entry.eng = fields[1];
         entry.campusNote = fields[2];
@@ -159,9 +157,9 @@ int main(int argc, char* argv[]) {
     }
 
     if (SDL_InitSubSystem(SDL_INIT_AUDIO) != 0) {
-    std::cerr << "Peringatan: Audio tidak tersedia: "
-              << SDL_GetError() << "\n";
-}
+        std::cerr << "Peringatan: Audio tidak tersedia: "
+                  << SDL_GetError() << "\n";
+    }
 
     SDL_WindowFlags windowFlags = static_cast<SDL_WindowFlags>(
         SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI
@@ -177,9 +175,7 @@ int main(int argc, char* argv[]) {
     );
 
     if (window == nullptr) {
-        std::cerr << "Error SDL_CreateWindow: "
-                  << SDL_GetError() << "\n";
-
+        std::cerr << "Error SDL_CreateWindow: " << SDL_GetError() << "\n";
         SDL_Quit();
         return -1;
     }
@@ -191,17 +187,11 @@ int main(int argc, char* argv[]) {
     );
 
     if (renderer == nullptr) {
-        renderer = SDL_CreateRenderer(
-            window,
-            -1,
-            SDL_RENDERER_SOFTWARE
-        );
+        renderer = SDL_CreateRenderer(window, -1, SDL_RENDERER_SOFTWARE);
     }
 
     if (renderer == nullptr) {
-        std::cerr << "Error SDL_CreateRenderer: "
-                  << SDL_GetError() << "\n";
-
+        std::cerr << "Error SDL_CreateRenderer: " << SDL_GetError() << "\n";
         SDL_DestroyWindow(window);
         SDL_Quit();
         return -1;
@@ -212,7 +202,6 @@ int main(int argc, char* argv[]) {
     ImGui::CreateContext();
 
     ImGuiIO& io = ImGui::GetIO();
-
     io.ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     io.IniFilename = nullptr;
     io.Fonts->AddFontDefaultVector();
@@ -224,22 +213,25 @@ int main(int argc, char* argv[]) {
 
     // Manajemen objek EasterEgg
     std::vector<EasterEgg*> ownedEggs;
-
     std::vector<DictionaryEntry> mockDatabase;
-    if (!loadDatasetFromFile(
-        "data/kamus_campus.txt",
-        mockDatabase,
-        ownedEggs)) {
-            std::cerr << "Dataset gagal dimuat.\n";
-            for (EasterEgg* egg : ownedEggs) {
-                delete egg;
-            }
-            
-            return 1;
+
+    if (!loadDatasetFromFile("data/kamus_campus.txt", mockDatabase, ownedEggs)) {
+        std::cerr << "Dataset gagal dimuat.\n";
+        for (EasterEgg* egg : ownedEggs) {
+            delete egg;
         }
+        ownedEggs.clear();
+
+        ImGui_ImplSDLRenderer2_Shutdown();
+        ImGui_ImplSDL2_Shutdown();
+        ImGui::DestroyContext();
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroyWindow(window);
+        SDL_Quit();
+        return 1;
+    }
 
     AppState appState;
-
     bool running = true;
 
     while (running) {
@@ -268,8 +260,7 @@ int main(int argc, char* argv[]) {
             appState.bossKeyActive = !appState.bossKeyActive;
         }
 
-        if (appState.bossKeyActive &&
-            ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+        if (appState.bossKeyActive && ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
             appState.bossKeyActive = false;
         }
 
@@ -277,14 +268,12 @@ int main(int argc, char* argv[]) {
         if (appState.bossKeyActive != appState.prevBossKeyActive) {
             if (appState.bossKeyActive) {
                 ThemeHelper::applyExcelBossTheme();
-
                 SDL_SetWindowTitle(
                     window,
                     "Rekap_Praktikum_Struktur_Data_2026.xlsx - Excel"
                 );
             } else {
                 ThemeHelper::applyCampusTheme();
-
                 SDL_SetWindowTitle(
                     window,
                     "Campus Survival Guide - Kamus Gimmick C++"
@@ -297,11 +286,7 @@ int main(int argc, char* argv[]) {
         if (appState.bossKeyActive) {
             UIRenderer::renderExcelBossMode(appState);
         } else {
-            UIRenderer::renderCampusMode(
-                appState,
-                mockDatabase,
-                renderer
-            );
+            UIRenderer::renderCampusMode(appState, mockDatabase, renderer);
         }
 
         ImGui::Render();
@@ -315,11 +300,7 @@ int main(int argc, char* argv[]) {
         SDL_SetRenderDrawColor(renderer, 250, 244, 230, 255);
         SDL_RenderClear(renderer);
 
-        ImGui_ImplSDLRenderer2_RenderDrawData(
-            ImGui::GetDrawData(),
-            renderer
-        );
-
+        ImGui_ImplSDLRenderer2_RenderDrawData(ImGui::GetDrawData(), renderer);
         SDL_RenderPresent(renderer);
     }
 
@@ -327,7 +308,6 @@ int main(int argc, char* argv[]) {
     for (EasterEgg* egg : ownedEggs) {
         delete egg;
     }
-
     ownedEggs.clear();
 
     ImGui_ImplSDLRenderer2_Shutdown();
