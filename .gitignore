@@ -1,0 +1,26 @@
+# Compiled Object files (di folder src/ dan libs/imgui/)
+*.o
+*.obj
+
+# Compiled Executables & Binary folder
+bin/*
+!bin/.gitkeep
+*.exe
+*.out
+*.app
+
+# CMake build artifacts (jika menggunakan CMakeLists.txt)
+build/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+
+# Runtime state file dari Dear ImGui (berubah setiap jendela aplikasi digeser/di-resize)
+imgui.ini
+
+# Konfigurasi lokal VS Code
+.vscode/
+
+# File sistem operasi
+.DS_Store
+Thumbs.db
