@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include "../libs/stb_image.h"
+#include <SDL.h>
 #include "EasterEgg.hpp"
 #include <algorithm>
 #include <cmath>
@@ -527,15 +530,15 @@ public:
 // 9. Image Meme JPEG
 class ImageMemeEgg : public EasterEgg {
 private:
-    const char* imagePath;
+    std::string imagePath;
     SDL_Texture* texture = nullptr;
     int imageWidth = 0;
     int imageHeight = 0;
     bool loadAttempted = false;
 
 public:
-    explicit ImageMemeEgg(const char* path)
-        : imagePath(path) {}
+    explicit ImageMemeEgg(const std::string& path)
+    : imagePath(path) {}
 
     ~ImageMemeEgg() override {
         if (texture != nullptr) {
@@ -549,8 +552,8 @@ public:
 
             int channels = 0;
 
-            unsigned char* pixels = stbi_load(
-                imagePath,
+            unsigned char* pixels = stbi_load( 
+                imagePath.c_str(),
                 &imageWidth,
                 &imageHeight,
                 &channels,
@@ -584,7 +587,7 @@ public:
             ImGui::TextColored(
                 ImVec4(1.0f, 0.2f, 0.2f, 1.0f),
                 "Gagal memuat gambar: %s",
-                imagePath
+                imagePath.c_str()
             );
             return;
         }
@@ -611,5 +614,114 @@ public:
             (ImTextureID)(intptr_t)texture,
             displaySize
         );
+    }
+};
+
+// ============================================================================
+// AUDIO ALERT EASTER EGG
+// ============================================================================
+class AudioAlertEgg : public EasterEgg {
+private:
+    std::string audioPath;
+    std::string audioName;
+
+    SDL_AudioSpec audioSpec{};
+    Uint8* audioBuffer = nullptr;
+    Uint32 audioLength = 0;
+    SDL_AudioDeviceID audioDevice = 0;
+
+    bool loadAttempted = false;
+    std::string status = "Tekan tombol untuk memutar audio.";
+
+    bool loadAudio() {
+        if (loadAttempted) {
+            return audioBuffer != nullptr;
+        }
+
+        loadAttempted = true;
+
+        if (SDL_LoadWAV(
+                audioPath.c_str(),
+                &audioSpec,
+                &audioBuffer,
+                &audioLength
+            ) == nullptr) {
+            status = std::string("Gagal memuat audio: ") + SDL_GetError();
+            return false;
+        }
+
+        audioDevice = SDL_OpenAudioDevice(
+            nullptr,
+            0,
+            &audioSpec,
+            nullptr,
+            0
+        );
+
+        if (audioDevice == 0) {
+            status = std::string("Gagal membuka audio: ") + SDL_GetError();
+            SDL_FreeWAV(audioBuffer);
+            audioBuffer = nullptr;
+            audioLength = 0;
+            return false;
+        }
+
+        return true;
+    }
+
+public:
+    AudioAlertEgg(const std::string& path, const std::string& name)
+        : audioPath(path), audioName(name) {}
+
+    ~AudioAlertEgg() override {
+        if (audioDevice != 0) {
+            SDL_ClearQueuedAudio(audioDevice);
+            SDL_CloseAudioDevice(audioDevice);
+        }
+
+        if (audioBuffer != nullptr) {
+            SDL_FreeWAV(audioBuffer);
+        }
+    }
+
+    void renderUI(SDL_Renderer* renderer) override {
+        (void)renderer;
+
+        ImGui::Separator();
+        ImGui::Text("AUDIO ALERT: %s", audioName.c_str());
+
+        if (ImGui::Button(
+                ("Putar Audio##" + audioName).c_str()
+            )) {
+            if (loadAudio()) {
+                SDL_ClearQueuedAudio(audioDevice);
+
+                if (SDL_QueueAudio(
+                        audioDevice,
+                        audioBuffer,
+                        audioLength
+                    ) == 0) {
+                    SDL_PauseAudioDevice(audioDevice, 0);
+                    status = "Audio sedang diputar!";
+                } else {
+                    status = std::string("Gagal memutar audio: ")
+                             + SDL_GetError();
+                }
+            }
+        }
+
+        ImGui::SameLine();
+
+        if (ImGui::Button(
+                ("Stop##" + audioName).c_str()
+            )) {
+            if (audioDevice != 0) {
+                SDL_ClearQueuedAudio(audioDevice);
+                status = "Audio dihentikan.";
+            }
+        }
+
+        ImGui::TextWrapped("%s", status.c_str());
+        ImGui::Separator();
     }
 };

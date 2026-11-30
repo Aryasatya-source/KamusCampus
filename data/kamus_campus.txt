@@ -1,15 +1,19 @@
-titip absen|proxy attendance
-dospem|thesis advisor
-revisi|revision
-skripsi|undergraduate thesis
-semhas|results seminar
-sks|credit hours
-plagiasi|plagiarism
-krs|study plan card
-ipk|gpa
-begadang|pull an all-nighter
-deadline|due date
-acc|approval
-praktikum|lab session
-asdos|teaching assistant
-wisuda|graduation
+titip absen|proxy attendance|Operasi rahasia berbasis kepercayaan tingkat tinggi saat kelas jam 07.30 pagi.|Tolong titip absen ya, aku baru bangun dan motor belum dipanasin.|titip_absen
+dospem|thesis advisor|Sosok paling menentukan nasib kelulusan; satu chat singkat darinya bisa menaikkan detak jantung.|Bro, dospem baru saja membalas email Bab 2 dengan 47 komentar merah!|dospem
+revisi|revision|Siklus hidup abadi mahasiswa tingkat akhir yang muncul tepat setelah merasa naskah sudah sempurna.|Kirain tinggal ACC, ternyata dapat revisi mayor dari Bab 1.|revisi
+skripsi|undergraduate thesis|Karya ilmiah pamungkas yang menjadi penentu antara toga wisuda atau bayar UKT semester depan.|File Skripsi_Final_V9_FIX_BENERAN.docx masih perlu diedit lagi.|skripsi
+semhas|results seminar|Seminar hasil perjuangan mahasiswa.|Akhirnya sampai tahap semhas!|semhas
+sks|credit hours|Secara resmi berarti Satuan Kredit Semester; secara realita berarti Sistem Kebut Semalam.|Ambil 24 SKS biar cepat lulus, malah tidur cuma 2 jam per hari.|sks
+plagiasi|plagiarism|Pemeriksaan kemiripan karya ilmiah.|Semoga hasil pengecekan aman.|plagiasi
+krs|study plan card|Kartu rencana studi mahasiswa.|Saat mengisi KRS rebutan kelas.|krs
+ipk|gpa|Indeks prestasi kumulatif.|Menunggu hasil IPK semester ini.|ipk
+begadang|pull an all-nighter|Kebiasaan menyelesaikan tugas sampai larut malam.|Deadline besok, tugas belum selesai.|begadang
+deadline|due date|Sumber energi adrenalin terkuat yang sanggup menyelesaikan tugas satu bulan dalam satu malam.|Sisa 59 detik sebelum portal pengumpulan Tubes Strukdat ditutup!|deadline
+acc|approval|Tiga huruf sakti berbentuk tanda tangan atau pesan singkat yang melegakan jiwa mahasiswa.|Sudah nunggu tiga jam di depan ruang dosen demi satu coretan ACC.|acc
+praktikum|lab session|Kegiatan praktik di laboratorium.|Error saat praktikum dimulai.|praktikum
+asdos|teaching assistant|Asisten dosen yang membantu kegiatan perkuliahan.|Ketika asdos memberikan tugas tambahan.|asdos
+wisuda|graduation|Garis finis paling ditunggu setelah melewati ratusan praktikum, kuis dadakan, dan revisi.|Akhirnya pakai toga wisuda dan bebas dari pertanyaan kapan lulus!|wisuda
+horror|horror sound|Efek suara horor untuk menggambarkan suasana menegangkan.|Ketika dosen tiba-tiba mengumumkan kuis.|audio_horror
+sad|sad sound|Efek suara sedih untuk momen menyedihkan mahasiswa.|Ketika revisi datang lagi.|audio_sad
+success|success sound|Efek suara kemenangan setelah menyelesaikan tugas.|Ketika tugas akhirnya berhasil dikumpulkan.|audio_success
+warning|warning sound|Efek suara peringatan untuk situasi darurat perkuliahan.|Ketika deadline tinggal beberapa menit.|audio_warning
