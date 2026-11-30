@@ -1,0 +1,15 @@
+titip absen|proxy attendance
+dospem|thesis advisor
+revisi|revision
+skripsi|undergraduate thesis
+semhas|results seminar
+sks|credit hours
+plagiasi|plagiarism
+krs|study plan card
+ipk|gpa
+begadang|pull an all-nighter
+deadline|due date
+acc|approval
+praktikum|lab session
+asdos|teaching assistant
+wisuda|graduation
